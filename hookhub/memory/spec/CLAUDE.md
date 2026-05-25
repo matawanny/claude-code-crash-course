@@ -1,295 +1,116 @@
-# HookHub - Product Specification
+# HookHub — MVP Specification
 
-## Project Overview
+## Overview
 
-**HookHub** is a community-driven platform for discovering, browsing, and sharing open-source Claude Code hooks. It serves as a centralized repository where developers can find pre-built hooks to enhance their Claude Code workflows, improve productivity, and implement best practices.
+**HookHub** is a website where people can browse cool, open-source **Claude Code hooks**.
 
-### Vision
-To become the go-to resource for Claude Code users seeking hook implementations, fostering a collaborative ecosystem where developers share their custom hooks and workflows.
+A *Claude Code hook* is a user-defined handler that runs at a point in Claude Code's lifecycle — events like `PreToolUse`, `PostToolUse`, `Stop`, `Notification`, `SessionStart`, and `UserPromptSubmit` — configured in `.claude/settings.json`. People publish their hooks in public GitHub repositories and curate them in lists like `awesome-claude-code`. HookHub gathers these into one browsable grid.
 
-### Target Audience
-- Claude Code users looking for ready-to-use hooks
-- Developers wanting to share their hook implementations
-- Teams seeking standardized Claude Code workflows
-- Users new to Claude Code hooks wanting to learn from examples
+This document specifies the **MVP**: the smallest thing that displays hooks usefully.
 
 ## MVP Scope
 
-### In Scope (MVP)
-- **Display-only functionality** - Browse and view existing hooks
-- **Grid-based hook gallery** - Visual presentation of available hooks
-- **Basic categorization** - Organize hooks by type/purpose
-- **GitHub integration** - Link to source repositories
-- **Search functionality** - Find hooks by name or description
-- **Responsive design** - Works on desktop and mobile devices
+### In scope
+- A single home page (`/`) that renders a **responsive grid of hook cards**.
+- Each card shows the hook's **name**, **category**, **description**, and a **link to its GitHub repo**.
+- Hook metadata (description, stars, owner) is fetched **live from the GitHub API**.
+- Dark-mode-aware styling using the existing Tailwind v4 + Geist setup.
 
-### Out of Scope (MVP)
-- User authentication/accounts
-- Hook submission forms
-- Rating/review system
-- Comments/discussions
-- Hook testing/validation
-- Direct installation features
-- User profiles
-- Analytics/usage tracking
+### Out of scope (fast-follows, not now)
+- Search and category filtering.
+- Hook detail pages.
+- A submission / "add your hook" flow (PRs, forms, auth).
+- Pagination or infinite scroll.
+- Any database or persistence layer.
 
 ## Data Model
 
-### Hook Entity
-```typescript
-interface Hook {
-  id: string;                    // Unique identifier
-  name: string;                   // Display name (e.g., "Multi-Agent Observer")
-  category: HookCategory;         // Category enum
-  description: string;            // Brief description (max 200 chars)
-  githubUrl: string;             // Full GitHub repository URL
-  author: string;                // GitHub username/organization
-  stars?: number;                // GitHub stars (cached)
-  language: string;              // Primary language (Python, JS, etc.)
-  hookTypes: HookType[];         // Types of hooks implemented
-  lastUpdated?: Date;            // Last repository update
-  featured?: boolean;            // Admin-curated featured status
-}
+A hook combines **curated** fields (what HookHub maintains) with fields **enriched from GitHub** at fetch time.
 
-enum HookCategory {
-  MONITORING = "Monitoring & Observability",
-  SECURITY = "Security & Validation",
-  WORKFLOW = "Workflow Automation",
-  TESTING = "Testing & Quality",
-  INTEGRATION = "External Integration",
-  UTILITY = "Utilities & Helpers",
-  LEARNING = "Learning & Examples",
-  TEAM = "Team Collaboration"
-}
+```ts
+type HookCategory =
+  | "Formatting"
+  | "Testing"
+  | "Notifications"
+  | "Security"
+  | "Logging"
+  | "Git"
+  | "Workflow";
 
-enum HookType {
-  PRE_TOOL_USE = "PreToolUse",
-  POST_TOOL_USE = "PostToolUse",
-  USER_PROMPT_SUBMIT = "UserPromptSubmit",
-  NOTIFICATION = "Notification",
-  STOP = "Stop",
-  SUBAGENT_STOP = "SubagentStop",
-  SUBAGENT_START = "SubagentStart",
-  SUBAGENT_STREAM = "SubagentStream"
-}
+type Hook = {
+  id: string;            // stable slug, e.g. "auto-format-on-save"
+  name: string;          // display name
+  category: HookCategory;
+  description: string;   // curated blurb; falls back to the GitHub repo description
+  repo: string;          // "owner/name"
+
+  // enriched from the GitHub API (optional — absent if the fetch fails):
+  htmlUrl?: string;      // canonical link to the repo
+  stars?: number;
+  owner?: string;
+  ownerAvatarUrl?: string;
+};
 ```
 
-## UI/UX Requirements
+## Hook Registry
 
-### Main Page Layout
+HookHub keeps a small **curated seed list** of the fields GitHub can't infer — name, category, and the `owner/name` repo slug — in `src/data/hooks.ts`. Everything else (description fallback, stars, owner avatar, canonical URL) comes from GitHub.
 
-#### Header
-- **Logo/Title**: "HookHub" with tagline "Discover Claude Code Hooks"
-- **Search Bar**: Prominent search functionality
-- **Category Filter**: Dropdown or tag-based filtering
-- **View Toggle**: Grid/List view options (future enhancement)
+Seed the registry with a handful of real, well-known hooks to start, for example:
+- `disler/claude-code-hooks-mastery`
+- `pascalporedda/awesome-claude-code`
 
-#### Hero Section
-- Brief explanation of what Claude Code hooks are
-- Quick start guide link
-- "Browse All Hooks" CTA button
-
-#### Hook Grid
-- **Card Layout**: 
-  - 3-4 columns on desktop
-  - 2 columns on tablet
-  - 1 column on mobile
-- **Card Components**:
-  - Hook name (prominent)
-  - Category badge (color-coded)
-  - Description (truncated to 2 lines)
-  - Author/Organization
-  - GitHub stars count
-  - Language badge
-  - Hook types (as small tags)
-  - "View on GitHub" button
-
-#### Filter Sidebar (Desktop) / Filter Modal (Mobile)
-- Category checkboxes
-- Hook type selection
-- Language filter
-- Sort options (stars, recent, alphabetical)
-
-### Design Principles
-- **Clean & Minimal**: Focus on content, reduce visual clutter
-- **Fast Loading**: Optimize for quick browsing
-- **Accessible**: WCAG 2.1 AA compliance
-- **Responsive**: Mobile-first approach
-- **Dark Mode Support**: Toggle for light/dark themes
-
-## Technical Architecture
-
-### Frontend Stack (Recommended)
-```
-- Framework: Next.js 14+ (App Router)
-- Language: TypeScript
-- Styling: TailwindCSS
-- UI Components: shadcn/ui
-- Icons: Lucide React
-- State Management: Zustand (if needed)
+```ts
+// src/data/hooks.ts
+export const registry: Array<Pick<Hook, "id" | "name" | "category" | "repo" | "description">> = [
+  {
+    id: "claude-code-hooks-mastery",
+    name: "Claude Code Hooks Mastery",
+    category: "Workflow",
+    repo: "disler/claude-code-hooks-mastery",
+    description: "Reference implementation covering the full hook lifecycle.",
+  },
+  // ...more
+];
 ```
 
-### Data Source (MVP)
-```
-- Static JSON file with curated hooks
-- GitHub API for live stats (cached)
-- No backend required for MVP
-```
+## GitHub Integration
 
-### Deployment
-```
-- Platform: Vercel (optimal for Next.js)
-- CDN: Vercel Edge Network
-- Analytics: Vercel Analytics (basic)
-```
+This is the core of the MVP.
 
-## User Stories
+- **What:** for each registered hook, fetch `https://api.github.com/repos/{owner}/{repo}` to get `description`, `stargazers_count`, `owner.login`, `owner.avatar_url`, and `html_url`.
+- **Where:** fetching runs **server-side only** — in an async Server Component or a server lib function. Tokens never reach the browser.
+- **Parallel:** fetch all registered repos concurrently with `Promise.all`.
+- **Auth:** read an optional `GITHUB_TOKEN` from `process.env` (server-side). When present, send it as a `Bearer` token to raise the rate limit from 60 req/hr (unauthenticated) to 5000 req/hr. The app must work without a token for local dev.
+- **Caching:** cache the GitHub responses with time-based revalidation (~1 hour) so the grid isn't re-fetched on every request and rate limits aren't hit.
+  - ⚠️ **Confirm the exact Next.js 16 caching / `revalidate` API from `hookhub/node_modules/next/dist/docs/` before implementing** — per `hookhub/AGENTS.md`, Next.js 16 has breaking changes vs. older training data.
+- **Error handling:** if a repo fetch fails (rate limit, 404, network), fall back to the curated seed `description` and omit the enriched fields. The page must **always render the full grid** — a single failed fetch must never crash the page or drop a card.
 
-### Essential User Stories (MVP)
+## Pages & Components
 
-1. **Browse All Hooks**
-   - As a user, I want to see all available hooks in a grid layout
-   - Acceptance: Display at least 20 curated hooks
+Planned file layout for the build (all under `hookhub/src/`):
 
-2. **Search Hooks**
-   - As a user, I want to search hooks by name or description
-   - Acceptance: Real-time search with highlighting
+| File | Responsibility |
+|------|----------------|
+| `app/page.tsx` | Async Server Component. Calls `getHooks()`, renders `<HookGrid>`. Replaces the current boilerplate. |
+| `app/layout.tsx` | Update `metadata` title/description to HookHub. |
+| `lib/github.ts` | `Hook`/`HookCategory` types, `getHooks()` (fetch + enrich + error fallback), token + caching logic. |
+| `data/hooks.ts` | The curated registry seed. |
+| `components/HookGrid.tsx` | Responsive Tailwind grid: 1 column on mobile → 2 → 3 on desktop. |
+| `components/HookCard.tsx` | One card: name, category badge, description, "View repo →" link, optional star count + owner avatar. |
 
-3. **Filter by Category**
-   - As a user, I want to filter hooks by category
-   - Acceptance: Multi-select category filtering
+## Styling
 
-4. **View Hook Details**
-   - As a user, I want to see detailed information about a hook
-   - Acceptance: Expand card or modal with full details
+Reuse what the scaffold already provides — no new styling system.
+- Tailwind CSS v4 (`@import "tailwindcss"` in `globals.css`).
+- Geist Sans / Geist Mono fonts (already wired in `layout.tsx`).
+- `--background` / `--foreground` tokens with `prefers-color-scheme` dark mode (already in `globals.css`).
+- **Card:** rounded border, subtle hover (e.g. border/shadow change), comfortable padding.
+- **Category badge:** small pill using the foreground/background tokens.
 
-5. **Visit GitHub Repository**
-   - As a user, I want to access the hook's source code
-   - Acceptance: Direct link to GitHub repo
+## Implementation Verification
 
-6. **Mobile Browsing**
-   - As a mobile user, I want to browse hooks on my phone
-   - Acceptance: Responsive design with touch-friendly interface
-
-## Initial Hook Collection
-
-### Featured Hooks to Include (MVP)
-Based on research, these popular repositories should be featured:
-
-1. **claude-code-hooks-mastery** (disler)
-   - Category: Workflow Automation
-   - Complete hook lifecycle implementation
-
-2. **claude-code-hooks-multi-agent-observability** (disler)
-   - Category: Monitoring & Observability
-   - Real-time agent tracking
-
-3. **cchooks** (GowayLee)
-   - Category: Utilities & Helpers
-   - Lightweight Python SDK
-
-4. **claude-code-hooks-sdk** (beyondcode)
-   - Category: Utilities & Helpers
-   - Laravel-inspired PHP SDK
-
-5. **claude-hub** (claude-did-this)
-   - Category: External Integration
-   - GitHub webhook service
-
-## Implementation Phases
-
-### Phase 1: MVP (Week 1-2)
-- Static site with curated hooks
-- Basic search and filtering
-- Responsive grid layout
-- Deploy to Vercel
-
-### Phase 2: Enhancement (Week 3-4)
-- GitHub API integration for live stats
-- Advanced filtering options
-- Hook detail pages
-- SEO optimization
-
-### Phase 3: Community Features (Future)
-- User submissions
-- Rating system
-- Comments/discussions
-- Hook validation
-
-## Success Metrics
-
-### MVP Success Criteria
-- [ ] Display 20+ curated hooks
-- [ ] Search functionality works
-- [ ] Category filtering works
-- [ ] Mobile responsive
-- [ ] All GitHub links functional
-- [ ] Page loads under 2 seconds
-- [ ] Deployed and accessible
-
-## Future Considerations
-
-### Post-MVP Features
-1. **Hook Submission Portal**: Allow community submissions
-2. **Interactive Preview**: Code snippets with syntax highlighting
-3. **Installation Guide**: Step-by-step setup instructions
-4. **Compatibility Matrix**: Claude Code version compatibility
-5. **Hook Playground**: Test hooks in sandbox environment
-6. **API Access**: Programmatic access to hook database
-7. **Hook Collections**: Curated bundles for specific workflows
-8. **Documentation Hub**: Comprehensive hook development guides
-
-### Monetization Options (Long-term)
-- Premium hooks marketplace
-- Enterprise hook collections
-- Sponsored featured placements
-- Hook development services
-
-## Technical Decisions
-
-### Why These Choices?
-
-**Next.js + TypeScript**: 
-- Excellent SEO capabilities
-- Strong typing for maintainability
-- Great developer experience
-- Vercel integration
-
-**TailwindCSS + shadcn/ui**:
-- Rapid UI development
-- Consistent design system
-- Accessible components
-- Community standard
-
-**Static JSON (MVP)**:
-- No backend complexity
-- Fast performance
-- Easy updates via Git
-- Cost-effective
-
-## Appendix
-
-### Sample Hook Data Structure
-```json
-{
-  "hooks": [
-    {
-      "id": "claude-code-hooks-mastery",
-      "name": "Claude Code Hooks Mastery",
-      "category": "WORKFLOW",
-      "description": "Complete hook lifecycle implementation with deterministic control over Claude Code's behavior",
-      "githubUrl": "https://github.com/disler/claude-code-hooks-mastery",
-      "author": "disler",
-      "stars": 234,
-      "language": "Python",
-      "hookTypes": ["PRE_TOOL_USE", "POST_TOOL_USE", "USER_PROMPT_SUBMIT"],
-      "featured": true
-    }
-  ]
-}
-```
-
-### References
-- [Claude Code Documentation](https://docs.anthropic.com/en/docs/claude-code/hooks)
-- [Awesome Claude Code](https://github.com/hesreallyhim/awesome-claude-code)
-- [Claude Code Best Practices](https://www.anthropic.com/engineering/claude-code-best-practices)
+When the MVP is built:
+1. `cd hookhub && npm run dev`, open `http://localhost:3000`, and confirm the grid renders with **live GitHub data** — real descriptions and star counts populate the cards.
+2. Confirm **graceful fallback**: temporarily point one registry entry at a non-existent repo and verify that card still renders from seed data while the rest of the grid is unaffected.
+3. `npm run build` and `npm run lint` both pass.

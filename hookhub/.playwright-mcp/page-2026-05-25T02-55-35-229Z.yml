@@ -1,0 +1,89 @@
+- main [ref=e2]:
+  - generic [ref=e3]:
+    - heading "HookHub" [level=1] [ref=e4]
+    - paragraph [ref=e5]: Browse open-source hooks for Claude Code's lifecycle events.
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - heading "Claude Code Hooks Mastery" [level=2] [ref=e9]
+        - generic [ref=e10]: Workflow
+      - paragraph [ref=e11]: Reference implementation covering the full Claude Code hook lifecycle with practical examples.
+      - generic [ref=e12]:
+        - generic [ref=e13]:
+          - img "disler" [ref=e14]
+          - generic [ref=e15]: disler
+        - generic [ref=e16]:
+          - generic [ref=e17]:
+            - img [ref=e18]
+            - text: 3,703
+          - link "View repo →" [ref=e20] [cursor=pointer]:
+            - /url: https://github.com/disler/claude-code-hooks-mastery
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - heading "Awesome Claude Code" [level=2] [ref=e23]
+        - generic [ref=e24]: Workflow
+      - paragraph [ref=e25]: Community-curated list of Claude Code hooks, tools, and resources.
+      - generic [ref=e26]:
+        - generic [ref=e27]:
+          - img "pascalporedda" [ref=e28]
+          - generic [ref=e29]: pascalporedda
+        - generic [ref=e30]:
+          - generic [ref=e31]:
+            - img [ref=e32]
+            - text: "78"
+          - link "View repo →" [ref=e34] [cursor=pointer]:
+            - /url: https://github.com/pascalporedda/awesome-claude-code
+    - generic [ref=e35]:
+      - generic [ref=e36]:
+        - heading "Ntfy Notification Hook" [level=2] [ref=e37]
+        - generic [ref=e38]: Notifications
+      - paragraph [ref=e39]: Push notifications via ntfy.sh whenever Claude Code stops or needs your attention.
+      - generic [ref=e40]:
+        - generic [ref=e41]: AurimarL/claude-code-ntfy-hook
+        - link "View repo →" [ref=e43] [cursor=pointer]:
+          - /url: https://github.com/AurimarL/claude-code-ntfy-hook
+    - generic [ref=e44]:
+      - generic [ref=e45]:
+        - heading "Git Auto Commit" [level=2] [ref=e46]
+        - generic [ref=e47]: Git
+      - paragraph [ref=e48]: Automatically stage and commit changes at the end of successful Claude Code sessions.
+      - generic [ref=e49]:
+        - generic [ref=e50]: punkpeye/claude-code-git-auto-commit
+        - link "View repo →" [ref=e52] [cursor=pointer]:
+          - /url: https://github.com/punkpeye/claude-code-git-auto-commit
+    - generic [ref=e53]:
+      - generic [ref=e54]:
+        - heading "Prettier Format Hook" [level=2] [ref=e55]
+        - generic [ref=e56]: Formatting
+      - paragraph [ref=e57]: Run Prettier on modified files automatically after every PostToolUse event.
+      - generic [ref=e58]:
+        - generic [ref=e59]: nicholasgasior/claude-code-prettier-hook
+        - link "View repo →" [ref=e61] [cursor=pointer]:
+          - /url: https://github.com/nicholasgasior/claude-code-prettier-hook
+    - generic [ref=e62]:
+      - generic [ref=e63]:
+        - heading "Dangerous Command Blocker" [level=2] [ref=e64]
+        - generic [ref=e65]: Security
+      - paragraph [ref=e66]: Intercept and block potentially destructive shell commands before they execute.
+      - generic [ref=e67]:
+        - generic [ref=e68]: mherod/claude-code-safe-hooks
+        - link "View repo →" [ref=e70] [cursor=pointer]:
+          - /url: https://github.com/mherod/claude-code-safe-hooks
+    - generic [ref=e71]:
+      - generic [ref=e72]:
+        - heading "Session Audit Logger" [level=2] [ref=e73]
+        - generic [ref=e74]: Logging
+      - paragraph [ref=e75]: Persist a structured audit trail of every tool call to disk for later review.
+      - generic [ref=e76]:
+        - generic [ref=e77]: cgauthier/claude-code-audit-logger
+        - link "View repo →" [ref=e79] [cursor=pointer]:
+          - /url: https://github.com/cgauthier/claude-code-audit-logger
+    - generic [ref=e80]:
+      - generic [ref=e81]:
+        - heading "Jest Test Runner" [level=2] [ref=e82]
+        - generic [ref=e83]: Testing
+      - paragraph [ref=e84]: Automatically run the Jest test suite after Claude Code modifies source files.
+      - generic [ref=e85]:
+        - generic [ref=e86]: lirantal/claude-code-test-hooks
+        - link "View repo →" [ref=e88] [cursor=pointer]:
+          - /url: https://github.com/lirantal/claude-code-test-hooks

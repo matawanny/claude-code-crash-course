@@ -1,0 +1,101 @@
+[    2751ms] [LOG] AdFuelError event fired: CustomEvent @ https://www.cnn.com/media/sites/js/bundles/cnn-adfuel-body-64657ad77953d8d82b727ea5791e7be2ecd5593e139a66d673c880ff57e829b1.min.js:0
+[    2751ms] [ERROR] %c TOS was NOT accepted, AdFuel will not load. background: red;color:white; @ https://www.cnn.com/media/sites/js/bundles/cnn-adfuel-body-64657ad77953d8d82b727ea5791e7be2ecd5593e139a66d673c880ff57e829b1.min.js:0
+[    2751ms] [LOG] AdFuelError event fired: CustomEvent @ https://www.cnn.com/media/sites/js/bundles/cnn-adfuel-body-64657ad77953d8d82b727ea5791e7be2ecd5593e139a66d673c880ff57e829b1.min.js:0
+[    4085ms] [WARNING] [GSI_LOGGER]: Your client application uses one of the Google One Tap prompt UI status methods that may stop functioning when FedCM becomes mandatory. Refer to the migration guide to update your code accordingly and opt-in to FedCM to test your changes. Learn more: https://developers.google.com/identity/gsi/web/guides/fedcm-migration?s=dc#display_moment and https://developers.google.com/identity/gsi/web/guides/fedcm-migration?s=dc#skipped_moment @ https://accounts.google.com/gsi/client:84
+[    4107ms] [ERROR] Not signed in with the identity provider. @ https://www.cnn.com/:0
+[    5727ms] [LOG] {adSessionID: c90384c0-7027-47dd-8d2e-6787420bfca4, advertisingIdentifier: null, appSessionId: c90384c0-7027-47dd-8d2e-6787420bfca4, applicationIdentifier: www.cnn.com, applicationName: cnn} @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:0
+[    6233ms] [ERROR] [GSI_LOGGER]: FedCM get() rejects with NetworkError: Error retrieving a token. @ https://accounts.google.com/gsi/client:85
+[    6257ms] [ERROR] FAVE -->> KeyValueStore: Error invoking key/value pair function. TypeError: window.turner_getGuid is not a function
+    at https://www.cnn.com/:18899:1086
+    at k._processKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:155549)
+    at k.getKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:157400)
+    at L._updateAdKvpsConfig (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:131639)
+    at L._updateAudioKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:214825)
+    at L._setSound (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:205314)
+    at L._handleCallback (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:198818)
+    at https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:170168 @ https://registry.api.cnn.io/bundles/fave/latest-4.x/js:0
+[    6296ms] [ERROR] FAVE -->> KeyValueStore: Error invoking key/value pair function. TypeError: window.turner_getGuid is not a function
+    at https://www.cnn.com/:18899:1086
+    at k._processKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:155549)
+    at k.getKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:157400)
+    at L._updateAdKvpsConfig (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:131639)
+    at L._updateAudioKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:214825)
+    at L._setAdsConfigurations (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:178362)
+    at L._setAdsConfigurations (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:129211)
+    at L._setSource (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:125487)
+    at L._loadMedia (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:125207)
+    at Object.<anonymous> (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:175057) @ https://registry.api.cnn.io/bundles/fave/latest-4.x/js:0
+[    6313ms] [ERROR] FAVE -->> KeyValueStore: Error invoking key/value pair function. TypeError: window.turner_getGuid is not a function
+    at https://www.cnn.com/:18899:1086
+    at k._processKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:155549)
+    at k.getKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:157400)
+    at L._setAdsConfigurations (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:178662)
+    at async L._setAdsConfigurations (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:129199)
+    at async L._setSource (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:125476) @ https://registry.api.cnn.io/bundles/fave/latest-4.x/js:0
+[    6477ms] [ERROR] FAVE -->> KeyValueStore: Error invoking key/value pair function. TypeError: window.turner_getGuid is not a function
+    at https://www.cnn.com/:18899:1086
+    at k._processKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:155549)
+    at k.getKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:157400)
+    at L._updateAdKvpsConfig (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:131639)
+    at L._updateAudioKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:214825)
+    at https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:187371
+    at n.execute (https://registry.api.cnn.io/bundles/fave/vendor-b9ed4bce/vendor:1:1151600)
+    at s.dispatch (https://registry.api.cnn.io/bundles/fave/vendor-b9ed4bce/vendor:1:1153704)
+    at s.dispatch (https://registry.api.cnn.io/bundles/fave/vendor-b9ed4bce/vendor:1:1151425)
+    at o._onPlayerVolumeChange (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:239801) @ https://registry.api.cnn.io/bundles/fave/latest-4.x/js:0
+[    6478ms] [ERROR] FAVE -->> KeyValueStore: Error invoking key/value pair function. TypeError: window.turner_getGuid is not a function
+    at https://www.cnn.com/:18899:1086
+    at k._processKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:155549)
+    at k.getKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:157400)
+    at L._updateAdKvpsConfig (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:131639)
+    at L._updateAudioKeyValuePairs (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:214825)
+    at https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:187540
+    at n.execute (https://registry.api.cnn.io/bundles/fave/vendor-b9ed4bce/vendor:1:1151600)
+    at s.dispatch (https://registry.api.cnn.io/bundles/fave/vendor-b9ed4bce/vendor:1:1153704)
+    at s.dispatch (https://registry.api.cnn.io/bundles/fave/vendor-b9ed4bce/vendor:1:1151425)
+    at o._onPlayerMuteChange (https://registry.api.cnn.io/bundles/fave/boltInstance-ce15b41c/boltInstance:1:239871) @ https://registry.api.cnn.io/bundles/fave/latest-4.x/js:0
+[    6519ms] [LOG] [BL]  [raiseEvent] OnInit{"elementUrl":"https://www.cnn.com/"} @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:0
+[    6528ms] [LOG] [BL]  [raiseEvent] OnManifestLoadedundefined @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:0
+[   10500ms] [WARNING] Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://tpc.googlesyndication.com') does not match the recipient window's origin ('https://www.cnn.com'). @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:0
+[   11101ms] [WARNING] com.microsoft.playready.recommendation: Internal testing is highly recommended prior to enabling PlayReady playback on Windows. Failure to do so may cause application instability or playback errors.
+
+Before generating a request, setServerCertificate() must be called with a valid server certificate. Otherwise, generateRequest() could fail. @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:0
+[   11102ms] [WARNING] It is recommended that a robustness level be specified. Not specifying the robustness level could result in unexpected behavior. @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:0
+[   11527ms] [ERROR] Player | Player received error, stopping playback session: 2b2e2d55-0da8-4074-a30e-b8057a3f19b3 code:1K-0043 message: NoKeySystemAvailable: No key system available on device undefined @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:1345
+[  136736ms] TypeError: Cannot read properties of undefined (reading 'track')
+    at c (https://www.cnn.com/:19236:1241)
+    at T (https://www.cnn.com/:19236:1442)
+[  139128ms] [LOG] AdFuelError event fired: CustomEvent @ https://www.cnn.com/media/sites/js/bundles/cnn-adfuel-body-64657ad77953d8d82b727ea5791e7be2ecd5593e139a66d673c880ff57e829b1.min.js:0
+[  141597ms] [WARNING] [GPT] PubAdsService.setTargeting is deprecated, use googletag.setConfig({targeting: ...}) instead.
+https://goo.gle/gpt-message#170 @ https://securepubads.g.doubleclick.net/pagead/managed/js/gpt/m202605200101/pubads_impl.js?cb=31098705:18
+[  141611ms] [LOG] Ad Slots:  {active: Array(1), adSlots: Array(1)} @ https://cadmus.script.ac/d2uap9jskdzp2/script.js:0
+[  142113ms] [WARNING] [GPT] Slot.setTargeting is deprecated, use Slot.setConfig({targeting: ...}) instead.
+https://goo.gle/gpt-message#171 @ https://securepubads.g.doubleclick.net/pagead/managed/js/gpt/m202605200101/pubads_impl.js?cb=31098705:18
+[  142486ms] [LOG] [PTK] cookies  @ https://lightning.warnermediacdn.com/cdp/psmtk/getcdpid.html:37
+[  142492ms] [LOG] [PTK] cdpId 9516f688-73c5-4ce6-9697-2c05700fcb0a @ https://lightning.warnermediacdn.com/cdp/psmtk/getcdpid.html:40
+[  142493ms] [LOG] [PTK] setting cookie in iFrame @ https://lightning.warnermediacdn.com/cdp/psmtk/getcdpid.html:41
+[  142494ms] [LOG] [PTK] setting CDPID to 9516f688-73c5-4ce6-9697-2c05700fcb0a on domain warnermediacdn.com @ https://lightning.warnermediacdn.com/cdp/psmtk/getcdpid.html:15
+[  142495ms] [LOG] [PTK] expires Thu, 22 May 2036 01:43:05 GMT @ https://lightning.warnermediacdn.com/cdp/psmtk/getcdpid.html:17
+[  143342ms] [LOG] {adSessionID: c90384c0-7027-47dd-8d2e-6787420bfca4, advertisingIdentifier: null, appSessionId: c90384c0-7027-47dd-8d2e-6787420bfca4, applicationIdentifier: www.cnn.com, applicationName: cnn} @ https://cadmus.script.ac/d2uap9jskdzp2/script.js:0
+[  143515ms] [WARNING] [GPT] Using deprecated googletag.encryptedSignalProviders. Please use googletag.secureSignalProviders instead.
+https://goo.gle/gpt-message#155 @ https://securepubads.g.doubleclick.net/pagead/managed/js/gpt/m202605200101/pubads_impl.js?cb=31098705:18
+[  144070ms] [LOG] [BL]  [raiseEvent] OnInit{"elementUrl":"https://www.cnn.com/"} @ https://cadmus.script.ac/d2uap9jskdzp2/script.js:0
+[  144071ms] [LOG] [BL]  [raiseEvent] OnManifestLoadedundefined @ https://cadmus.script.ac/d2uap9jskdzp2/script.js:0
+[  146404ms] [WARNING] com.microsoft.playready.recommendation: Internal testing is highly recommended prior to enabling PlayReady playback on Windows. Failure to do so may cause application instability or playback errors.
+
+Before generating a request, setServerCertificate() must be called with a valid server certificate. Otherwise, generateRequest() could fail. @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:0
+[  146408ms] [WARNING] It is recommended that a robustness level be specified. Not specifying the robustness level could result in unexpected behavior. @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:0
+[  147690ms] [WARNING] Mixed Content: The page at 'https://ssum-sec.casalemedia.com/usermatch?us_privacy=1YNN&d=https%3A%2F%2Fwww.cnn.com%2F&s=184674&cb=https%3A%2F%2Fcdn.indexww.com%2Fht%2Fhtw-pixel.gif%3F&C=1' was loaded over HTTPS, but requested an insecure element 'http://rtb2-useast.delivrdsp.ai/sync?exchange=1378&r=https%3A%2F%2Fdsum-sec.casalemedia.com%2Fcrum%3Fcm_dsp_id%3D282%26external_user_id%3D%7BUID%7D&us_privacy=1YNN'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.html @ https://ssum-sec.casalemedia.com/usermatch?us_privacy=1YNN&d=https%3A%2F%2Fwww.cnn.com%2F&s=184674&cb=https%3A%2F%2Fcdn.indexww.com%2Fht%2Fhtw-pixel.gif%3F&C=1:0
+[  147697ms] [WARNING] Mixed Content: The page at 'https://ssum-sec.casalemedia.com/usermatch?us_privacy=1YNN&d=https%3A%2F%2Fwww.cnn.com%2F&s=184674&cb=https%3A%2F%2Fcdn.indexww.com%2Fht%2Fhtw-pixel.gif%3F&C=1' was loaded over HTTPS, but requested an insecure element 'http://rtb2-useast.delivrdsp.ai/sync?exchange=1378&r=https%3A%2F%2Fdsum-sec.casalemedia.com%2Fcrum%3Fcm_dsp_id%3D282%26external_user_id%3D%7BUID%7D&us_privacy=1YNN'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.html @ https://ssum-sec.casalemedia.com/usermatch?us_privacy=1YNN&d=https%3A%2F%2Fwww.cnn.com%2F&s=184674&cb=https%3A%2F%2Fcdn.indexww.com%2Fht%2Fhtw-pixel.gif%3F&C=1:0
+[  151400ms] [ERROR] Player | Player received error, stopping playback session: 8191f651-5850-470d-abcd-197cfb24f0ef code:1K-0043 message: NoKeySystemAvailable: No key system available on device undefined @ https://registry.api.cnn.io/bundles/fave/boltPlayer-c10c3e73/boltPlayer:1345
+[  160589ms] [ERROR] Failed to load resource: the server responded with a status of 400 (Bad Request) @ https://cpm.vistarsagency.com/user-sync?zone=354281%20&t=image&r=https://image2.pubmatic.com/AdServer/Pug?vcode=bz0yJnR5cGU9MSZjb2RlPTQxNTcmdGw9MTI5NjAw&piggybackCookie={UID}&gdpr=0&gdpr_consent=&us_privacy=1YNN&gpp=&gpp_sid=&ccpa=[CCPA]:0
+[  147690ms] [WARNING] Mixed Content: The page at 'https://ssum-sec.casalemedia.com/usermatch?us_privacy=1YNN&d=https%3A%2F%2Fwww.cnn.com%2F&s=184674&cb=https%3A%2F%2Fcdn.indexww.com%2Fht%2Fhtw-pixel.gif%3F&C=1' was loaded over HTTPS, but requested an insecure element 'http://rtb2-useast.delivrdsp.ai/sync?exchange=1378&r=https%3A%2F%2Fdsum-sec.casalemedia.com%2Fcrum%3Fcm_dsp_id%3D282%26external_user_id%3D%7BUID%7D&us_privacy=1YNN'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.html @ https://ssum-sec.casalemedia.com/usermatch?us_privacy=1YNN&d=https%3A%2F%2Fwww.cnn.com%2F&s=184674&cb=https%3A%2F%2Fcdn.indexww.com%2Fht%2Fhtw-pixel.gif%3F&C=1:0
+[  147697ms] [WARNING] Mixed Content: The page at 'https://ssum-sec.casalemedia.com/usermatch?us_privacy=1YNN&d=https%3A%2F%2Fwww.cnn.com%2F&s=184674&cb=https%3A%2F%2Fcdn.indexww.com%2Fht%2Fhtw-pixel.gif%3F&C=1' was loaded over HTTPS, but requested an insecure element 'http://rtb2-useast.delivrdsp.ai/sync?exchange=1378&r=https%3A%2F%2Fdsum-sec.casalemedia.com%2Fcrum%3Fcm_dsp_id%3D282%26external_user_id%3D%7BUID%7D&us_privacy=1YNN'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.html @ https://ssum-sec.casalemedia.com/usermatch?us_privacy=1YNN&d=https%3A%2F%2Fwww.cnn.com%2F&s=184674&cb=https%3A%2F%2Fcdn.indexww.com%2Fht%2Fhtw-pixel.gif%3F&C=1:0
+[  181154ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_TIMED_OUT @ https://ads.stickyadstv.com/user-matching?id=185&_fw_gdpr=0&_fw_gdpr_consent=:0
+[  181154ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_TIMED_OUT @ https://ads.stickyadstv.com/auto-user-sync:0
+[  182059ms] [ERROR] Failed to load resource: the server responded with a status of 424 (Failed Dependency) @ https://t.adx.opera.com/pub/sync?pubid=pub10101531197440&gdpr=1&gdpr_consent=:0
+[  182616ms] [LOG] Forcing PubMatic:   @ https://cadmus.script.ac/d2uap9jskdzp2/script.js:0
+[  182668ms] [WARNING] [GSI_LOGGER]: Your client application uses one of the Google One Tap prompt UI status methods that may stop functioning when FedCM becomes mandatory. Refer to the migration guide to update your code accordingly and opt-in to FedCM to test your changes. Learn more: https://developers.google.com/identity/gsi/web/guides/fedcm-migration?s=dc#display_moment and https://developers.google.com/identity/gsi/web/guides/fedcm-migration?s=dc#skipped_moment @ https://accounts.google.com/gsi/client:84
+[  182766ms] [ERROR] Not signed in with the identity provider. @ https://www.cnn.com/:0
+[  182941ms] [ERROR] Refused to execute script from 'https://idsync.rlcdn.com/362588.gif?partner_uid=e5331d4b-3189-4198-b1d1-741618c73ef2' because its MIME type ('image/gif') is not executable. @ https://www.cnn.com/:0
+[  215551ms] [ERROR] [GSI_LOGGER]: FedCM get() rejects with NetworkError: Error retrieving a token. @ https://accounts.google.com/gsi/client:85

@@ -1,0 +1,11 @@
+- generic [active] [ref=e1]:
+  - banner:
+    - navigation [ref=e7]:
+      - generic [ref=e9]:
+        - generic [ref=e11]:
+          - button "Open Menu Icon" [ref=e12]:
+            - img [ref=e13]
+          - link "CNN logo" [ref=e16] [cursor=pointer]:
+            - /url: https://www.cnn.com
+            - img [ref=e18]
+        - separator [ref=e21]

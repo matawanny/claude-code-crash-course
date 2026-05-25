@@ -1,0 +1,3 @@
+[      -3ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://github.com/nicholasgasior/claude-code-prettier-hook:0
+[    1236ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://github.com/github-copilot/chat/entitlement:0
+[    2387ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://github.com/github-copilot/chat/entitlement:0
