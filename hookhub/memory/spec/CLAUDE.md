@@ -1,295 +1,255 @@
-# HookHub - Product Specification
+# HookHub — MVP Specification
 
-## Project Overview
+## 1. Overview
 
-**HookHub** is a community-driven platform for discovering, browsing, and sharing open-source Claude Code hooks. It serves as a centralized repository where developers can find pre-built hooks to enhance their Claude Code workflows, improve productivity, and implement best practices.
+**HookHub** is a static, display-only catalog of open-source Claude Code hooks published in public GitHub repositories. Its single job is to make hooks *discoverable*: a visitor lands on the home page, scans a grid of hook projects, and clicks through to the repository that implements them.
 
-### Vision
-To become the go-to resource for Claude Code users seeking hook implementations, fostering a collaborative ecosystem where developers share their custom hooks and workflows.
+A Claude Code hook is a user-defined handler — a shell command, HTTP endpoint, MCP tool, prompt, or subagent — registered in `settings.json` under a lifecycle event such as `PreToolUse` or `Stop`, and executed deterministically by Claude Code when that event fires. Developers use hooks to enforce security policy, auto-format edited files, log activity, and send notifications. HookHub catalogs the repositories where those implementations live; it does not host, execute, or install hook code.
 
-### Target Audience
-- Claude Code users looking for ready-to-use hooks
-- Developers wanting to share their hook implementations
-- Teams seeking standardized Claude Code workflows
-- Users new to Claude Code hooks wanting to learn from examples
+**Status of this document:** it describes the MVP and is the reference the current implementation is checked against. Section 7 marks the one place where the shipped code does not yet meet this spec.
 
-## MVP Scope
+---
 
-### In Scope (MVP)
-- **Display-only functionality** - Browse and view existing hooks
-- **Grid-based hook gallery** - Visual presentation of available hooks
-- **Basic categorization** - Organize hooks by type/purpose
-- **GitHub integration** - Link to source repositories
-- **Search functionality** - Find hooks by name or description
-- **Responsive design** - Works on desktop and mobile devices
+## 2. MVP scope
 
-### Out of Scope (MVP)
-- User authentication/accounts
-- Hook submission forms
-- Rating/review system
-- Comments/discussions
-- Hook testing/validation
-- Direct installation features
-- User profiles
-- Analytics/usage tracking
+### In scope
 
-## Data Model
+- Browse every catalogued hook project in a responsive card grid.
+- A **Featured** section rendered above the full list.
+- Per-card display of: name, description, category badge, primary language, hook lifecycle events implemented, author, star count.
+- Outbound link from each card to its GitHub repository.
+- Client-side search over the catalog (see §7).
+- Light and dark theming, driven by the visitor's OS preference.
+- Responsive layout: 1 column mobile, 2 tablet, 3 desktop.
 
-### Hook Entity
-```typescript
-interface Hook {
-  id: string;                    // Unique identifier
-  name: string;                   // Display name (e.g., "Multi-Agent Observer")
-  category: HookCategory;         // Category enum
-  description: string;            // Brief description (max 200 chars)
-  githubUrl: string;             // Full GitHub repository URL
-  author: string;                // GitHub username/organization
-  stars?: number;                // GitHub stars (cached)
-  language: string;              // Primary language (Python, JS, etc.)
-  hookTypes: HookType[];         // Types of hooks implemented
-  lastUpdated?: Date;            // Last repository update
-  featured?: boolean;            // Admin-curated featured status
+### Out of scope
+
+Deliberately excluded from the MVP. Do not build these without a scope change:
+
+- User accounts, authentication, profiles.
+- Hook submission forms or any write path.
+- Ratings, reviews, comments, discussions.
+- Per-hook detail pages or any route beyond `/`.
+- Any backend, database, or API route.
+- Live GitHub API calls at request time.
+- Install/copy-config flows, hook execution, or sandboxed previews.
+- Usage analytics.
+
+---
+
+## 3. Data model
+
+`src/types/hook.ts` is the source of truth in code; this section is the spec it must satisfy.
+
+```ts
+export interface Hook {
+  id: string;              // Unique slug; conventionally the repository name
+  name: string;            // Display name
+  category: HookCategory;  // Exactly one
+  description: string;     // ≤160 characters — the card clamps to 2 lines
+  githubUrl: string;       // Full https://github.com/<owner>/<repo> URL
+  author: string;          // GitHub owner (user or org), must match githubUrl
+  stars?: number;          // Manually cached snapshot; not live
+  language: string;        // Primary language
+  hookTypes: HookType[];   // Lifecycle events the project implements
+  lastUpdated?: Date;      // Optional; unused in MVP rendering
+  featured?: boolean;      // Curated — promotes into the Featured section
 }
+```
 
-enum HookCategory {
-  MONITORING = "Monitoring & Observability",
-  SECURITY = "Security & Validation",
-  WORKFLOW = "Workflow Automation",
-  TESTING = "Testing & Quality",
+### Categories
+
+Eight values, unchanged from the implementation. `HookCard`'s `categoryStyles` map is keyed off these, so they may not be renamed without updating that map.
+
+```ts
+export enum HookCategory {
+  MONITORING  = "Monitoring & Observability",
+  SECURITY    = "Security & Validation",
+  WORKFLOW    = "Workflow Automation",
+  TESTING     = "Testing & Quality",
   INTEGRATION = "External Integration",
-  UTILITY = "Utilities & Helpers",
-  LEARNING = "Learning & Examples",
-  TEAM = "Team Collaboration"
+  UTILITY     = "Utilities & Helpers",
+  LEARNING    = "Learning & Examples",
+  TEAM        = "Team Collaboration",
 }
+```
 
-enum HookType {
-  PRE_TOOL_USE = "PreToolUse",
-  POST_TOOL_USE = "PostToolUse",
+### Hook lifecycle events
+
+Values must be **real Claude Code events**, spelled exactly as the runtime spells them. The set below covers the events community hook projects actually implement; the full event list is in the [hooks reference](https://code.claude.com/docs/en/hooks).
+
+```ts
+export enum HookType {
+  PRE_TOOL_USE       = "PreToolUse",
+  POST_TOOL_USE      = "PostToolUse",
   USER_PROMPT_SUBMIT = "UserPromptSubmit",
-  NOTIFICATION = "Notification",
-  STOP = "Stop",
-  SUBAGENT_STOP = "SubagentStop",
-  SUBAGENT_START = "SubagentStart",
-  SUBAGENT_STREAM = "SubagentStream"
+  SESSION_START      = "SessionStart",
+  SESSION_END        = "SessionEnd",
+  STOP               = "Stop",
+  SUBAGENT_START     = "SubagentStart",
+  SUBAGENT_STOP      = "SubagentStop",
+  NOTIFICATION       = "Notification",
+  PRE_COMPACT        = "PreCompact",
+  PERMISSION_REQUEST = "PermissionRequest",
+  FILE_CHANGED       = "FileChanged",
 }
 ```
 
-## UI/UX Requirements
+> **Correction required.** The shipped enum contains `SUBAGENT_STREAM = "SubagentStream"`, which is not a Claude Code event and never has been. Adopting this spec means deleting that member from `src/types/hook.ts` and removing `"SUBAGENT_STREAM"` from the `hookTypes` array of the entries in `src/data/hooks.json` that reference it (`claude-code-hooks-mastery`, `claude-code-hooks-multi-agent-observability`, `monitoring-dashboard`).
 
-### Main Page Layout
+Adding a new member to this enum is only valid if the value appears in the official hooks documentation.
 
-#### Header
-- **Logo/Title**: "HookHub" with tagline "Discover Claude Code Hooks"
-- **Search Bar**: Prominent search functionality
-- **Category Filter**: Dropdown or tag-based filtering
-- **View Toggle**: Grid/List view options (future enhancement)
+---
 
-#### Hero Section
-- Brief explanation of what Claude Code hooks are
-- Quick start guide link
-- "Browse All Hooks" CTA button
+## 4. Catalog rules
 
-#### Hook Grid
-- **Card Layout**: 
-  - 3-4 columns on desktop
-  - 2 columns on tablet
-  - 1 column on mobile
-- **Card Components**:
-  - Hook name (prominent)
-  - Category badge (color-coded)
-  - Description (truncated to 2 lines)
-  - Author/Organization
-  - GitHub stars count
-  - Language badge
-  - Hook types (as small tags)
-  - "View on GitHub" button
+The catalog is a hand-edited JSON file at `src/data/hooks.json`, shaped as a single top-level `hooks` array of `Hook` objects. There is no CMS, no API, and no build step that mutates it — adding a hook means editing this file and committing.
 
-#### Filter Sidebar (Desktop) / Filter Modal (Mobile)
-- Category checkboxes
-- Hook type selection
-- Language filter
-- Sort options (stars, recent, alphabetical)
+Every entry must satisfy:
 
-### Design Principles
-- **Clean & Minimal**: Focus on content, reduce visual clutter
-- **Fast Loading**: Optimize for quick browsing
-- **Accessible**: WCAG 2.1 AA compliance
-- **Responsive**: Mobile-first approach
-- **Dark Mode Support**: Toggle for light/dark themes
+1. **`githubUrl` resolves to a real, public repository.** Verify with a request before adding (`curl -s -o /dev/null -w "%{http_code}" -L <url>` must return `200`). This is the rule the current catalog most badly violates.
+2. **`author` matches the repository owner** in `githubUrl`.
+3. **`hookTypes` reflects events the repository actually implements** — read its `settings.json` / `hooks/` directory, don't guess from the description.
+4. **`stars` is a manually captured snapshot.** It will drift. It is an ordering and credibility signal, not a live figure. Omit it rather than invent it.
+5. **`description` is ≤160 characters** and describes what the hooks *do*, not what the project aspires to.
+6. **`id` is unique** across the array.
 
-## Technical Architecture
+### Known-bad entries
 
-### Frontend Stack (Recommended)
-```
-- Framework: Next.js 14+ (App Router)
-- Language: TypeScript
-- Styling: TailwindCSS
-- UI Components: shadcn/ui
-- Icons: Lucide React
-- State Management: Zustand (if needed)
-```
+Nine of the eighteen entries currently in `hooks.json` point at repositories that return `404`. They must be removed or replaced with verified projects:
 
-### Data Source (MVP)
-```
-- Static JSON file with curated hooks
-- GitHub API for live stats (cached)
-- No backend required for MVP
-```
+`security-first/claude-security-hooks` · `test-masters/claude-testing-hooks` · `teamwork-ai/claude-team-hooks` · `workflow-pro/claude-orchestrator` · `monitor-claude/dashboard-hooks` · `api-bridge/claude-integrations` · `learn-claude/hook-examples` · `beyondcode/claude-code-hooks-sdk` · `bartolli/typescript-quality-hooks`
 
-### Deployment
-```
-- Platform: Vercel (optimal for Next.js)
-- CDN: Vercel Edge Network
-- Analytics: Vercel Analytics (basic)
-```
+### Verified seed catalog
 
-## User Stories
+These repositories were confirmed to resolve and are the sanctioned starting set:
 
-### Essential User Stories (MVP)
+| Repository | Suggested category |
+|---|---|
+| `hesreallyhim/awesome-claude-code` | Learning & Examples |
+| `disler/claude-code-hooks-mastery` | Workflow Automation |
+| `disler/claude-code-hooks-multi-agent-observability` | Monitoring & Observability |
+| `carlrannaberg/claudekit` | Utilities & Helpers |
+| `johnlindquist/claude-hooks` | Utilities & Helpers |
+| `GowayLee/cchooks` | Utilities & Helpers |
+| `pchalasani/claude-code-tools` | Utilities & Helpers |
+| `ChrisWiles/claude-code-showcase` | Learning & Examples |
+| `luongnv89/claude-howto` | Learning & Examples |
+| `diet103/claude-code-infrastructure-showcase` | Workflow Automation |
+| `claude-did-this/claude-hub` | External Integration |
 
-1. **Browse All Hooks**
-   - As a user, I want to see all available hooks in a grid layout
-   - Acceptance: Display at least 20 curated hooks
+Growing past this set is expected — rule 1 governs.
 
-2. **Search Hooks**
-   - As a user, I want to search hooks by name or description
-   - Acceptance: Real-time search with highlighting
+---
 
-3. **Filter by Category**
-   - As a user, I want to filter hooks by category
-   - Acceptance: Multi-select category filtering
+## 5. Page layout
 
-4. **View Hook Details**
-   - As a user, I want to see detailed information about a hook
-   - Acceptance: Expand card or modal with full details
+One route only: `/`, rendered by `src/app/page.tsx` as a server component that imports `hooks.json` directly. Structure, top to bottom:
 
-5. **Visit GitHub Repository**
-   - As a user, I want to access the hook's source code
-   - Acceptance: Direct link to GitHub repo
+1. **Hero** — a single variant from `src/components/heros/` (currently `HeroTerminal`). Structural requirements for hero variants live in `specs/hero.spec.md`.
+2. **Sticky header** — `sticky top-0 z-50`, bottom border, translucent backdrop-blurred background. Contains the HookHub mark and wordmark on the left, the search input centered in a `max-w-md` column, and a GitHub icon link on the right.
+3. **`Featured` section** — heading with an accent rule; renders hooks where `featured === true`.
+4. **`All Hooks` section** — heading with a neutral rule; renders hooks where `featured` is falsy.
+5. **Footer** — `src/components/Footer.tsx`.
 
-6. **Mobile Browsing**
-   - As a mobile user, I want to browse hooks on my phone
-   - Acceptance: Responsive design with touch-friendly interface
+Both sections use the same grid and the same card component:
 
-## Initial Hook Collection
+- Container: `max-w-6xl mx-auto px-6 lg:px-8`
+- Grid: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5`
 
-### Featured Hooks to Include (MVP)
-Based on research, these popular repositories should be featured:
+The featured/regular split is derived from the `featured` boolean at render time; a hook appears in exactly one section. The `Featured` section is omitted entirely when empty.
 
-1. **claude-code-hooks-mastery** (disler)
-   - Category: Workflow Automation
-   - Complete hook lifecycle implementation
+---
 
-2. **claude-code-hooks-multi-agent-observability** (disler)
-   - Category: Monitoring & Observability
-   - Real-time agent tracking
+## 6. Card anatomy
 
-3. **cchooks** (GowayLee)
-   - Category: Utilities & Helpers
-   - Lightweight Python SDK
+`src/components/HookCard.tsx` takes a single `hook: Hook` prop and renders, in order:
 
-4. **claude-code-hooks-sdk** (beyondcode)
-   - Category: Utilities & Helpers
-   - Laravel-inspired PHP SDK
+- **Header row** — hook name (`h3`), plus a "Featured" pill on the right when `hook.featured`.
+- **Description** — 2-line clamp (`line-clamp-2`); overflow is truncated, never wrapped to a third line.
+- **Meta row** — category badge (background/text color from the `categoryStyles` map) and a language dot + label (dot color from the `languageColors` map).
+- **Event tags** — one monospace pill per entry in `hookTypes`, wrapping. Section is omitted when the array is empty.
+- **Footer row** — separated by a top border: author, star count with icon (shown only when `stars` is set), and a "View" link to `githubUrl`.
 
-5. **claude-hub** (claude-did-this)
-   - Category: External Integration
-   - GitHub webhook service
+Rules:
 
-## Implementation Phases
+- The GitHub link must carry `target="_blank"` and `rel="noopener noreferrer"`.
+- **Adding a new `HookCategory` requires a matching entry in `categoryStyles`; adding a new `language` value requires one in `languageColors`.** Both maps fall back to neutral slate, so a missing entry degrades silently rather than erroring — check the map when adding data.
+- The card is a hover-elevated surface, not a link. Only the "View" anchor navigates.
 
-### Phase 1: MVP (Week 1-2)
-- Static site with curated hooks
-- Basic search and filtering
-- Responsive grid layout
-- Deploy to Vercel
+---
 
-### Phase 2: Enhancement (Week 3-4)
-- GitHub API integration for live stats
-- Advanced filtering options
-- Hook detail pages
-- SEO optimization
+## 7. Search behavior
 
-### Phase 3: Community Features (Future)
-- User submissions
-- Rating system
-- Comments/discussions
-- Hook validation
+> **This is the one gap between this spec and the shipped code.** The header input in `page.tsx` is currently presentational — it is not wired to any filtering logic.
 
-## Success Metrics
+Required MVP behavior:
 
-### MVP Success Criteria
-- [ ] Display 20+ curated hooks
-- [ ] Search functionality works
-- [ ] Category filtering works
-- [ ] Mobile responsive
-- [ ] All GitHub links functional
-- [ ] Page loads under 2 seconds
-- [ ] Deployed and accessible
+- Case-insensitive substring match of the query against `hook.name` and `hook.description`.
+- Filters live as the visitor types, with no submit action and no debounce requirement at this catalog size.
+- Applies to both the `Featured` and `All Hooks` sections; a section with no surviving matches is hidden.
+- When the query matches nothing at all, render an empty state naming the query rather than a blank page.
+- Clearing the input restores the full catalog.
 
-## Future Considerations
+Implementing this requires the filtering component to be a client component (`"use client"`), with the hook data passed down from the server component that imports the JSON. Search is not persisted to the URL in the MVP.
 
-### Post-MVP Features
-1. **Hook Submission Portal**: Allow community submissions
-2. **Interactive Preview**: Code snippets with syntax highlighting
-3. **Installation Guide**: Step-by-step setup instructions
-4. **Compatibility Matrix**: Claude Code version compatibility
-5. **Hook Playground**: Test hooks in sandbox environment
-6. **API Access**: Programmatic access to hook database
-7. **Hook Collections**: Curated bundles for specific workflows
-8. **Documentation Hub**: Comprehensive hook development guides
+---
 
-### Monetization Options (Long-term)
-- Premium hooks marketplace
-- Enterprise hook collections
-- Sponsored featured placements
-- Hook development services
+## 8. Accessibility and theming
 
-## Technical Decisions
+### Accessibility
 
-### Why These Choices?
+- Target WCAG 2.1 AA.
+- **Every icon-only link or button needs an accessible name** (`aria-label`). Several existing icon anchors in `page.tsx` and `HookCard.tsx` lack one; that is a defect, not a pattern — new code must not reproduce it.
+- Decorative SVGs get `aria-hidden="true"`.
+- The search input needs an associated label or `aria-label`.
+- Category badges and language dots must not encode meaning through color alone — each is accompanied by its text label, and must stay that way.
+- Cards must be reachable and operable by keyboard, with a visible focus ring on the "View" link.
 
-**Next.js + TypeScript**: 
-- Excellent SEO capabilities
-- Strong typing for maintainability
-- Great developer experience
-- Vercel integration
+### Theming
 
-**TailwindCSS + shadcn/ui**:
-- Rapid UI development
-- Consistent design system
-- Accessible components
-- Community standard
+All color is expressed through CSS custom properties defined in `src/app/globals.css` and consumed via Tailwind arbitrary values (`bg-[var(--background)]`). There is no `tailwind.config.*` — Tailwind 4 config lives inline in `globals.css` via `@theme inline`.
 
-**Static JSON (MVP)**:
-- No backend complexity
-- Fast performance
-- Easy updates via Git
-- Cost-effective
+| Token | Role |
+|---|---|
+| `--background` / `--foreground` | Page surface and primary text |
+| `--accent` (`#d97757`) | Brand accent; `--accent-hover` for interactive states |
+| `--accent-blue`, `--accent-green` | Secondary accents |
+| `--slate-light` / `--slate-dark` | Secondary text |
+| `--light-gray`, `--mid-gray` | Fills and dividers |
+| `--border` | Card and section borders |
 
-## Appendix
+Dark mode is a redefinition of these tokens inside `@media (prefers-color-scheme: dark)`. **Never hard-code a color that a token already covers**, and never define a color only inside the dark block.
 
-### Sample Hook Data Structure
-```json
-{
-  "hooks": [
-    {
-      "id": "claude-code-hooks-mastery",
-      "name": "Claude Code Hooks Mastery",
-      "category": "WORKFLOW",
-      "description": "Complete hook lifecycle implementation with deterministic control over Claude Code's behavior",
-      "githubUrl": "https://github.com/disler/claude-code-hooks-mastery",
-      "author": "disler",
-      "stars": 234,
-      "language": "Python",
-      "hookTypes": ["PRE_TOOL_USE", "POST_TOOL_USE", "USER_PROMPT_SUBMIT"],
-      "featured": true
-    }
-  ]
-}
-```
+Animation classes (`animate-fade-in-up`, `animate-slide-in-left`, `animate-float`, `.stagger-1`–`.stagger-6`, and the rest) are hand-written keyframes in `globals.css`. Reuse them; do not add new keyframes for effects the existing set already provides.
 
-### References
-- [Claude Code Documentation](https://docs.anthropic.com/en/docs/claude-code/hooks)
-- [Awesome Claude Code](https://github.com/hesreallyhim/awesome-claude-code)
-- [Claude Code Best Practices](https://www.anthropic.com/engineering/claude-code-best-practices)
+---
+
+## 9. Deferred (post-MVP)
+
+Not scheduled, listed so scope boundaries stay explicit:
+
+- Per-hook detail routes (`/hooks/[id]`) with README excerpts and config snippets.
+- Faceted filtering by category, language, and hook event; sort by stars / recency / name.
+- Live GitHub API sync for `stars` and `lastUpdated`, with build-time or ISR caching.
+- Community submission flow (PR-based before anything with a backend).
+- Copy-ready `settings.json` snippets per hook.
+- SEO metadata, sitemap, and Open Graph cards.
+
+---
+
+## 10. References
+
+- [Claude Code hooks reference](https://code.claude.com/docs/en/hooks) — authoritative list of lifecycle events, matchers, handler types, and exit-code semantics.
+- [Claude Code hooks guide](https://docs.anthropic.com/en/docs/claude-code/hooks-guide) — task-oriented introduction.
+- [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code) — curated index; useful for sourcing catalog entries.
+- [disler/claude-code-hooks-mastery](https://github.com/disler/claude-code-hooks-mastery) · [disler/claude-code-hooks-multi-agent-observability](https://github.com/disler/claude-code-hooks-multi-agent-observability)
+- [carlrannaberg/claudekit](https://github.com/carlrannaberg/claudekit) · [johnlindquist/claude-hooks](https://github.com/johnlindquist/claude-hooks) · [GowayLee/cchooks](https://github.com/GowayLee/cchooks)
+- [pchalasani/claude-code-tools](https://github.com/pchalasani/claude-code-tools) · [ChrisWiles/claude-code-showcase](https://github.com/ChrisWiles/claude-code-showcase) · [luongnv89/claude-howto](https://github.com/luongnv89/claude-howto)
+- [diet103/claude-code-infrastructure-showcase](https://github.com/diet103/claude-code-infrastructure-showcase) · [claude-did-this/claude-hub](https://github.com/claude-did-this/claude-hub)
+
+---
+
+## Note on the previous spec
+
+This document supersedes `memory/spec/CLAUDE.md`, which predates the implementation and contains the incorrect `SubagentStream` event. That file should be deleted once this one is accepted, and the two references to its path in `CLAUDE.md` (the Project Overview paragraph and the Repo-Specific Tooling list) repointed at `spec/CLAUDE.md`. Those edits are not part of writing this spec.
